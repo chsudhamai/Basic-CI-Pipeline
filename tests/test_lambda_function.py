@@ -227,5 +227,3 @@ def test_dynamodb_client_error_returns_500():
     response = run_handler({"action": "list"}, table)
     assert response["statusCode"] == 500
     assert "database" in response["message"].lower()
-def test_ci_failure_demo():
-    assert 1 == 2
