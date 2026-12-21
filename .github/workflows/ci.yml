@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Flake8 code checks
+        run: flake8 src tests
+
+      - name: Pytest unit tests
+        run: coverage run --source=src -m pytest
+
+      - name: Coverage.py report
+        run: coverage report -m
+
+      - name: CloudFormation lint
+        run: cfn-lint infrastructure/template.yaml
+
+      - name: pip-audit dependency security scan
+        run: pip-audit -r requirements.txt -r requirements-dev.txt
